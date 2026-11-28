@@ -3,7 +3,20 @@ import { EquipmentType, ServiceOutcome } from '../../generated/prisma/client';
 // Mock demonstration data (PRD §7.4): every serial carries a DEMO marker and
 // all of it belongs to the demo owner and technician. Times are UTC.
 
+export interface SamplePhoto {
+  fileName: string;
+  // Object key in the "service-photos" bucket. The file must already exist.
+  storageKey: string;
+  mimeType: string;
+  fileSize: number;
+  caption: string | null;
+  uploadedAt: string;
+}
+
 export interface SampleServiceRecord {
+  // Key into the seed's technician ids; omitted means the default technician.
+  technician?: string;
+  photos?: SamplePhoto[];
   recordedAt: string;
   serviceDate: string;
   serviceType: string;
@@ -35,6 +48,8 @@ export interface SampleAsset {
   location: string | null;
   createdAt: string;
   qrGeneratedAt: string | null;
+  // Fixed token so printed labels survive a re-seed; omitted means random.
+  qrToken?: string;
   locationChange: { to: string; at: string } | null;
   serviceRecords: SampleServiceRecord[];
   deactivatedAt: string | null;

@@ -41,3 +41,6 @@ apps/api/dist
 
 # Misc
 *.tsbuildinfo
+
+# Thesis evaluation documents (kept local)
+/AirTracer-Evaluation/

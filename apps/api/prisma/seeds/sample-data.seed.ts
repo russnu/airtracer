@@ -2,7 +2,15 @@ import { Event, Prisma } from '../../generated/prisma/client';
 import { computeAuditHash } from '../../src/audit/utils/audit-hash.util';
 import { generateQrToken } from '../../src/qr/utils/qr.util';
 
-import { SAMPLE_ASSETS, SampleAsset } from './sample-data';
+import { SAMPLE_ASSETS, SampleAsset, SampleServiceRecord } from './sample-data';
+
+export interface SampleDataIds {
+  ownerId: string;
+  // Default author of service records that name no technician.
+  technicianId: string;
+  // Authors for records that set `technician`, by key.
+  technicianIds?: Record<string, string>;
+}
 
 interface AuditEntry {
   actorId: string;
@@ -21,24 +29,24 @@ export interface SampleDataResult {
   assets: number;
   qrCodes: number;
   serviceRecords: number;
+  servicePhotos: number;
   auditLogs: number;
 }
 
 export async function seedSampleData(
   tx: Prisma.TransactionClient,
-  ids: {
-    ownerId: string;
-    technicianId: string;
-  },
+  ids: SampleDataIds,
+  assets: SampleAsset[] = SAMPLE_ASSETS,
 ): Promise<SampleDataResult> {
   const result: SampleDataResult = {
     assets: 0,
     qrCodes: 0,
     serviceRecords: 0,
+    servicePhotos: 0,
     auditLogs: 0,
   };
 
-  for (const sample of SAMPLE_ASSETS) {
+  for (const sample of assets) {
     const createdAt = new Date(sample.createdAt);
 
     const asset = await tx.asset.create({
@@ -122,17 +130,32 @@ export async function seedSampleData(
 
   console.log(
     `✓ Seeded ${result.assets} assets, ${result.qrCodes} QR codes, ` +
-      `${result.serviceRecords} service records, ${result.auditLogs} audit logs`,
+      `${result.serviceRecords} service records, ${result.servicePhotos} photos, ` +
+      `${result.auditLogs} audit logs`,
   );
 
   return result;
+}
+
+function technicianFor(record: SampleServiceRecord, ids: SampleDataIds) {
+  if (!record.technician) {
+    return ids.technicianId;
+  }
+
+  const id = ids.technicianIds?.[record.technician];
+
+  if (!id) {
+    throw new Error(`No technician id for "${record.technician}"`);
+  }
+
+  return id;
 }
 
 function buildFollowUpSteps(
   tx: Prisma.TransactionClient,
   sample: SampleAsset,
   assetId: string,
-  ids: { ownerId: string; technicianId: string },
+  ids: SampleDataIds,
   result: SampleDataResult,
 ): Step[] {
   const steps: Step[] = [];
@@ -145,7 +168,7 @@ function buildFollowUpSteps(
       apply: async () => {
         const qrCode = await tx.qRCode.create({
           data: {
-            token: generateQrToken(),
+            token: sample.qrToken ?? generateQrToken(),
             assetId,
             generatedAt: at,
             createdAt: at,
@@ -195,6 +218,7 @@ function buildFollowUpSteps(
 
   for (const record of sample.serviceRecords) {
     const recordedAt = new Date(record.recordedAt);
+    const technicianId = technicianFor(record, ids);
     let serviceRecordId: string | null = null;
 
     steps.push({
@@ -203,7 +227,7 @@ function buildFollowUpSteps(
         const created = await tx.serviceRecord.create({
           data: {
             assetId,
-            technicianId: ids.technicianId,
+            technicianId,
             serviceDate: new Date(record.serviceDate),
             serviceType: record.serviceType,
             description: record.description,
@@ -225,7 +249,7 @@ function buildFollowUpSteps(
         result.serviceRecords++;
 
         return {
-          actorId: ids.technicianId,
+          actorId: technicianId,
           event: Event.SERVICE_RECORD_CREATED,
           payload: {
             serviceRecordId: created.id,
@@ -266,9 +290,50 @@ function buildFollowUpSteps(
           });
 
           return {
-            actorId: ids.technicianId,
+            actorId: technicianId,
             event: Event.SERVICE_RECORD_VOIDED,
             payload: { serviceRecordId, reason: voided.reason },
+          };
+        },
+      });
+    }
+
+    // Payload shape matches ServicePhotoService.upload.
+    for (const samplePhoto of record.photos ?? []) {
+      const at = new Date(samplePhoto.uploadedAt);
+
+      steps.push({
+        at,
+        apply: async () => {
+          if (!serviceRecordId) {
+            throw new Error('A record must be created before its photos');
+          }
+
+          const photo = await tx.servicePhoto.create({
+            data: {
+              serviceRecordId,
+              fileName: samplePhoto.fileName,
+              storageKey: samplePhoto.storageKey,
+              mimeType: samplePhoto.mimeType,
+              fileSize: samplePhoto.fileSize,
+              caption: samplePhoto.caption,
+              uploadedAt: at,
+            },
+          });
+          result.servicePhotos++;
+
+          return {
+            actorId: technicianId,
+            event: Event.SERVICE_PHOTO_ADDED,
+            payload: {
+              serviceRecordId,
+              servicePhotoId: photo.id,
+              fileName: photo.fileName,
+              storageKey: photo.storageKey,
+              mimeType: photo.mimeType,
+              fileSize: photo.fileSize,
+              caption: photo.caption,
+            },
           };
         },
       });

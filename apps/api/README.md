@@ -73,6 +73,24 @@ pnpm --filter api db:seed
 
 `test:db:seed` and `test:db:seed:dry` do the same for the test database. They refuse to run on a database that is not on `localhost`. Photo files that are no longer used after a seed are listed in `prisma/seeds/.orphaned-storage-keys.txt`, so you can delete them from the bucket.
 
+### Trial seed
+
+`db:seed:trial` prepares the data for the in-person practical trial:
+
+- **Accounts.** One account per participant for each role: `t00@airtracer.com` … `t10@airtracer.com` for technicians and `o00@airtracer.com` … `o10@airtracer.com` for owners. Number 00 is for the pilot session. All accounts of a role share one password, set in `.env.trial`.
+- **Units.** One unit per account. Each owner account owns `TRIAL-O<nn>`. The technician units `TRIAL-T<nn>` belong to the researchers' `units.owner@airtracer.local` account. Every unit gets the same two visits by two fictional technicians (Ana Cruz and Mark Reyes), with a photo on the first visit.
+- **Retired accounts.** The old shared `technician.demo` and `owner.demo` accounts are deactivated.
+
+The seed reads `.env.trial` (copy `.env.trial.example`) and uploads the visit photo from `prisma/seeds/trial-assets/` to the bucket. It writes one row per session to `prisma/seeds/trial-units.csv`: code, role, pilot or participant, account, assigned unit, the serial for owner task O5, and the passport URL to print as the QR code. QR tokens come from `TRIAL_QR_SECRET`, so a re-seed keeps printed QR codes working. Like the demo seed, it deletes all equipment and records first. Existing users are kept unchanged, apart from the retired accounts.
+
+```bash
+pnpm --filter api db:seed:trial:dry
+```
+
+```bash
+pnpm --filter api db:seed:trial
+```
+
 ## Running
 
 | Command | What it does |

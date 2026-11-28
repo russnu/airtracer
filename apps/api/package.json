@@ -27,6 +27,8 @@
     "db:seed:dry": "dotenv -e .env -- prisma db seed -- --allow-remote --dry-run",
     "db:seed": "dotenv -e .env -- prisma db seed -- --allow-remote",
     "db:refresh": "pnpm db:migrate && pnpm db:seed",
+    "db:seed:trial:dry": "dotenv -e .env.trial -- tsx prisma/seeds/seed-trial.ts --allow-remote --dry-run",
+    "db:seed:trial": "dotenv -e .env.trial -- tsx prisma/seeds/seed-trial.ts --allow-remote",
     "db:studio": "dotenv -e .env -- prisma studio",
     "test:db:status": "dotenv -e .env.test -- prisma migrate status",
     "test:db:migrate": "dotenv -e .env.test -- prisma migrate deploy",

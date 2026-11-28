@@ -243,7 +243,11 @@ export function EquipmentDetailPage() {
                   </p>
                   <p className="font-semibold text-primary-900 tracking-tighter">
                     {asset.installationDate
-                      ? new Date(asset.installationDate).toLocaleDateString()
+                      ? new Date(asset.installationDate).toLocaleDateString(undefined, {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })
                       : "N/A"}
                   </p>
                 </div>

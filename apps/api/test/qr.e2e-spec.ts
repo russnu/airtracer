@@ -16,7 +16,6 @@ describe('QR E2E', () => {
   const ownerEmail = `e2e-qr-owner-${Date.now()}@example.com`;
   const otherOwnerEmail = `e2e-qr-other-owner-${Date.now()}@example.com`;
 
-
   let ownerToken: string;
   let otherOwnerToken: string;
 
@@ -293,43 +292,45 @@ describe('QR E2E', () => {
   // FIND BY ASSET
   // ============================================================= //
 
-  describe('GET /qr/assets/:assetId', () => {
+  // The QR code of an asset is returned with the asset itself
+  // (GET /assets/:assetId); there is no separate QR lookup by asset.
+  describe('GET /assets/:assetId (QR code of an asset)', () => {
     // QR-008
     it('QR-008: should return the QR code belonging to the asset', async () => {
       const response = await request(app.getHttpServer())
-        .get(`/qr/assets/${assetId}`)
+        .get(`/assets/${assetId}`)
         .set('Authorization', `Bearer ${ownerToken}`)
         .expect(200);
 
       expect(response.body).toMatchObject({
+        id: assetId,
+        ownerId,
+        equipmentType,
+      });
+
+      expect(response.body.qrCode).toMatchObject({
         id: expect.any(String),
         token: qrToken,
         assetId,
         isActive: true,
       });
-
-      expect(response.body.asset).toMatchObject({
-        id: assetId,
-        ownerId,
-        equipmentType,
-      });
+      expect(response.body.qrCode.url).toMatch(new RegExp(`/qr/${qrToken}$`));
     });
 
     // QR-009
     it('QR-009: should reject unauthenticated access', async () => {
-      await request(app.getHttpServer())
-        .get(`/qr/assets/${assetId}`)
-        .expect(401);
+      await request(app.getHttpServer()).get(`/assets/${assetId}`).expect(401);
     });
 
     // QR-010
-    it('QR-010: should return 404 if the asset has no QR code', async () => {
+    it('QR-010: should return no QR code for an asset without one', async () => {
       const response = await request(app.getHttpServer())
-        .get(`/qr/assets/${otherAssetId}`)
-        .set('Authorization', `Bearer ${ownerToken}`)
-        .expect(404);
+        .get(`/assets/${otherAssetId}`)
+        .set('Authorization', `Bearer ${otherOwnerToken}`)
+        .expect(200);
 
-      expect(response.body.message).toBe('QR code not found for this asset');
+      expect(response.body.id).toBe(otherAssetId);
+      expect(response.body.qrCode).toBeNull();
     });
   });
 

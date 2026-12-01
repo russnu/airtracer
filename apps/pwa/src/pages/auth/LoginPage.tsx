@@ -17,8 +17,7 @@ export function LoginPage() {
 
   const { login, user } = useAuth();
   const location = useLocation();
-  // Signed out, so every unsynced record belongs to another session; only the
-  // count is shown.
+  // Signed out, so every unsynced record belongs to another session; only the count is shown.
   const { data: deviceCounts } = useDeviceOutboxCounts();
   const unsyncedOnDevice = deviceCounts
     ? deviceCounts.own + deviceCounts.otherAccounts

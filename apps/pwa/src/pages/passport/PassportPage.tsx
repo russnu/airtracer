@@ -29,6 +29,7 @@ import {
   PiCaretDownBold,
   PiGaugeBold,
   PiHouseBold,
+  PiSnowflakeBold,
   PiSquaresFourBold,
   PiTagBold,
   PiUserGear,
@@ -292,6 +293,36 @@ export function PassportPage() {
                     </p>
                     <p className="font-semibold text-primary-900">
                       {equipmentTypeLabel(asset.equipmentType)}
+                    </p>
+                  </div>
+                </div>
+              )}
+              {asset.capacity != null && (
+                <div className="flex items-center gap-2 border-b border-primary-200 pb-2 w-full">
+                  <span>
+                    <DataIcon icon={PiGaugeBold} />
+                  </span>
+                  <div>
+                    <p className="text-xs font-medium text-primary-500 uppercase tracking-wider">
+                      Capacity
+                    </p>
+                    <p className="font-semibold text-primary-900">
+                      {asset.capacity} {asset.capacityUnit ?? ""}
+                    </p>
+                  </div>
+                </div>
+              )}
+              {asset.refrigerant && (
+                <div className="flex items-center gap-2 border-b border-primary-200 pb-2 w-full">
+                  <span>
+                    <DataIcon icon={PiSnowflakeBold} />
+                  </span>
+                  <div>
+                    <p className="text-xs font-medium text-primary-500 uppercase tracking-wider">
+                      Refrigerant
+                    </p>
+                    <p className="font-semibold text-primary-900">
+                      {asset.refrigerant}
                     </p>
                   </div>
                 </div>

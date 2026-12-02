@@ -91,6 +91,9 @@ describe('QR E2E', () => {
         brand: 'Daikin',
         model: 'FTKF35',
         serialNumber: `E2E-QR-OWNER-${Date.now()}`,
+        refrigerant: 'R-32',
+        capacity: 1.5,
+        capacityUnit: 'HP',
         installationDate: new Date('2025-01-15'),
         location: 'Living Room',
         ownerId,
@@ -271,11 +274,13 @@ describe('QR E2E', () => {
         id: assetId,
         brand: 'Daikin',
         model: 'FTKF35',
+        refrigerant: 'R-32',
+        capacity: 1.5,
+        capacityUnit: 'HP',
       });
 
       // Only approved public fields are returned.
-      expect(response.body.asset).not.toHaveProperty('ownerId');
-      expect(response.body.serviceHistory).toBeInstanceOf(Array);
+      expect(response.body.asset).not.toHaveProperty('ownerId');      expect(response.body.serviceHistory).toBeInstanceOf(Array);
     });
 
     // QR-007

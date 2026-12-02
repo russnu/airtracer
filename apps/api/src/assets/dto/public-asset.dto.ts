@@ -6,6 +6,9 @@ export class PublicAssetDto {
   model!: string;
   serialNumber?: string | null;
   equipmentType!: EquipmentType;
+  refrigerant?: string | null;
+  capacity?: number | null;
+  capacityUnit?: string | null;
   installationDate?: Date | null;
   location?: string | null;
 }

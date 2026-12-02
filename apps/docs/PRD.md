@@ -214,7 +214,7 @@ QR possession must not automatically grant unrestricted access to private owner 
 
 Publicly accessible passport information, if supported by the backend, must be limited to explicitly approved fields. Authenticated or sensitive information must remain protected.
 
-A service record's outcome and void details (date and reason) are approved public passport fields.
+A service record's outcome and void details (date and reason) are approved public passport fields. So are the equipment's refrigerant and capacity.
 
 ### 4.4 Service Records
 

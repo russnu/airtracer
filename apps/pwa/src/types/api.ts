@@ -108,6 +108,10 @@ export interface PublicAsset {
   serialNumber: string | null;
   /** An EquipmentType; passports saved offline before the enum hold its label. */
   equipmentType: string;
+  /** Optional: passports saved offline before these were public lack them. */
+  refrigerant?: string | null;
+  capacity?: number | null;
+  capacityUnit?: string | null;
   installationDate: string | null;
   location: string | null;
 }

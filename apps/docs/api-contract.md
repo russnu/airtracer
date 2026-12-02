@@ -130,7 +130,7 @@ Owners can add photos but cannot edit or delete any photo; editing and deleting 
 
 ### `GET /qr/:token` (public)
 
-Returns `{ url, asset, serviceHistory }` with only the approved public fields. `asset.equipmentType` is an equipment type value, not its label. `url` is the passport URL for sharing, built the same way as `qrCode.url`. Photo URLs in `serviceHistory[].photos` are signed and expire after one hour.
+Returns `{ url, asset, serviceHistory }` with only the approved public fields. `asset` has `id`, `brand`, `model`, `serialNumber`, `equipmentType`, `refrigerant`, `capacity`, `capacityUnit`, `installationDate` and `location`; owner details are never included. `asset.equipmentType` is an equipment type value, not its label. `url` is the passport URL for sharing, built the same way as `qrCode.url`. Photo URLs in `serviceHistory[].photos` are signed and expire after one hour.
 
 Each `serviceHistory` item has `id`, `serviceDate`, `serviceType`, `description`, `outcome`, `voidedAt`, `voidReason`, `measurements`, `findings`, `recommendations`, `technician: { name } | null` and `photos`. Voided records are included and are identified by a non-null `voidedAt`.
 

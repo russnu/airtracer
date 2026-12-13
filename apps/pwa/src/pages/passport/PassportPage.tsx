@@ -23,6 +23,7 @@ import { buttonClasses } from "../../components/ui/buttonClasses";
 import { Spinner } from "../../components/ui/Spinner";
 import { Alert } from "../../components/ui/Alert";
 import { BackButton } from "../../components/ui/BackButton";
+import { PhotoViewer } from "../../components/ui/PhotoViewer";
 import {
   PiBarcodeBold,
   PiBuildingApartmentBold,
@@ -554,6 +555,7 @@ function ServiceRecordItem({
   /** Photos left out of a saved offline copy. */
   offlinePhotoCount: number;
 }) {
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const m = record.measurements;
   const hasMeasurements =
     m &&
@@ -736,17 +738,20 @@ function ServiceRecordItem({
                 Photo Evidence
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {record.photos.map((photo) => (
-                  <div
+                {record.photos.map((photo, i) => (
+                  <button
                     key={photo.id}
-                    className="aspect-square rounded-lg overflow-hidden border border-primary-200 bg-white"
+                    type="button"
+                    onClick={() => setViewerIndex(i)}
+                    aria-label={`View photo ${i + 1} of ${record.photos.length}`}
+                    className="relative group/photo rounded-lg overflow-hidden border border-primary-200 aspect-square cursor-pointer w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                   >
                     <img
                       src={photo.url}
                       alt="Service evidence"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform group-hover/photo:scale-105 group-focus-visible/photo:scale-105"
                     />
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -760,6 +765,13 @@ function ServiceRecordItem({
           )}
         </div>
       </details>
+
+      <PhotoViewer
+        photos={record.photos}
+        index={viewerIndex}
+        onClose={() => setViewerIndex(null)}
+        onIndexChange={setViewerIndex}
+      />
     </Card>
   );
 }

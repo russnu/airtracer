@@ -14,6 +14,7 @@ import { Alert } from "../../components/ui/Alert";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
+import { PhotoViewer } from "../../components/ui/PhotoViewer";
 import { BackButton } from "../../components/ui/BackButton";
 import { Textarea } from "../../components/ui/Textarea";
 import type { ServiceRecord } from "../../types/api";
@@ -52,7 +53,9 @@ export function ServiceRecordDetailPage() {
   const queryClient = useQueryClient();
   const { user, hasRole } = useAuth();
   // Opened from a deep link there is no page to return to, so leave to a list.
-  const backFallback = hasRole("TECHNICIAN") ? "/service-records" : "/dashboard";
+  const backFallback = hasRole("TECHNICIAN")
+    ? "/service-records"
+    : "/dashboard";
   const { goBack } = useGoBack(backFallback);
   const isOnline = useOnlineStatus();
 
@@ -60,6 +63,7 @@ export function ServiceRecordDetailPage() {
   const [isVoidDialogOpen, setIsVoidDialogOpen] = useState(false);
   const [voidReason, setVoidReason] = useState("");
   const [voidReasonError, setVoidReasonError] = useState<string | null>(null);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -109,14 +113,16 @@ export function ServiceRecordDetailPage() {
       setVoidError(null);
       closeVoidDialog();
       // The PATCH response has no asset, so keep the one already loaded.
-      queryClient.setQueryData<ServiceRecord>(["service-records", id], (current) =>
-        current
-          ? {
-              ...current,
-              voidedAt: updated.voidedAt,
-              voidReason: updated.voidReason,
-            }
-          : current,
+      queryClient.setQueryData<ServiceRecord>(
+        ["service-records", id],
+        (current) =>
+          current
+            ? {
+                ...current,
+                voidedAt: updated.voidedAt,
+                voidReason: updated.voidReason,
+              }
+            : current,
       );
       queryClient.invalidateQueries({ queryKey: ["service-records", "mine"] });
       queryClient.invalidateQueries({ queryKey: ["assets"] });
@@ -370,7 +376,9 @@ export function ServiceRecordDetailPage() {
                 />
                 <Button
                   size="sm"
-                  disabled={!selectedFile || !isOnline || uploadMutation.isPending}
+                  disabled={
+                    !selectedFile || !isOnline || uploadMutation.isPending
+                  }
                   isLoading={uploadMutation.isPending}
                   onClick={handleUpload}
                 >
@@ -397,27 +405,37 @@ export function ServiceRecordDetailPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {photos.map((photo) => (
-                <div
+              {photos.map((photo, i) => (
+                <button
                   key={photo.id}
-                  className="relative group rounded-lg overflow-hidden border border-primary-200 aspect-square"
+                  type="button"
+                  onClick={() => setViewerIndex(i)}
+                  aria-label={`View photo ${i + 1} of ${photos.length}`}
+                  className="relative group rounded-lg overflow-hidden border border-primary-200 aspect-square cursor-pointer w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                 >
                   <img
                     src={photo.url}
                     alt={photo.caption || "Service photo"}
-                    className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform group-hover:scale-105 group-focus-visible:scale-105"
                   />
                   {photo.caption && (
                     <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-2 truncate">
                       {photo.caption}
                     </div>
                   )}
-                </div>
+                </button>
               ))}
             </div>
           )}
         </Card>
       </div>
+
+      <PhotoViewer
+        photos={photos}
+        index={viewerIndex}
+        onClose={() => setViewerIndex(null)}
+        onIndexChange={setViewerIndex}
+      />
 
       <ConfirmDialog
         open={isVoidDialogOpen}

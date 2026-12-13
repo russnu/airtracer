@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { Button } from './Button';
+import { useEffect, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { Button } from "./Button";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -12,7 +12,7 @@ interface ConfirmDialogProps {
   /** When set, the user must type this word to enable the confirm button. */
   confirmPhrase?: string;
   /** Destructive actions use "danger" (the default). */
-  tone?: 'danger' | 'primary';
+  tone?: "danger" | "primary";
   /** Hides Cancel for dialogs with a single acknowledgement button. */
   hideCancel?: boolean;
   isConfirming?: boolean;
@@ -28,7 +28,7 @@ export function ConfirmDialog({
   actions,
   confirmLabel,
   confirmPhrase,
-  tone = 'danger',
+  tone = "danger",
   hideCancel = false,
   isConfirming = false,
   onConfirm,
@@ -37,7 +37,7 @@ export function ConfirmDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const phraseId = useId();
-  const [typed, setTyped] = useState('');
+  const [typed, setTyped] = useState("");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -52,7 +52,7 @@ export function ConfirmDialog({
   const canConfirm = !confirmPhrase || typed === confirmPhrase;
 
   const handleCancel = () => {
-    setTyped('');
+    setTyped("");
     onCancel();
   };
 
@@ -74,9 +74,13 @@ export function ConfirmDialog({
 
         {confirmPhrase && (
           <div>
-            <label htmlFor={phraseId} className="block text-sm text-primary-700 mb-1">
-              Type <span className="font-mono font-semibold">{confirmPhrase}</span> to
-              confirm
+            <label
+              htmlFor={phraseId}
+              className="block text-sm text-primary-700 mb-1"
+            >
+              Type{" "}
+              <span className="font-mono font-semibold">{confirmPhrase}</span>{" "}
+              to confirm
             </label>
             <input
               id={phraseId}
@@ -99,7 +103,7 @@ export function ConfirmDialog({
             type="button"
             variant={tone}
             onClick={() => {
-              setTyped('');
+              setTyped("");
               onConfirm();
             }}
             disabled={!canConfirm}
